@@ -55,6 +55,15 @@ class CliTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn('abiextract:', err.getvalue())
 
+    def test_flag_conflict(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = self._write_abi(directory)
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                with self.assertRaises(SystemExit) as caught:
+                    main([str(path), '--selectors', '--events'])
+        self.assertEqual(caught.exception.code, 2)
+
 
 if __name__ == '__main__':
     unittest.main()
